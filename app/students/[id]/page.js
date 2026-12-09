@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Pencil, UserRound } from "lucide-react";
@@ -9,7 +9,7 @@ import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
-export default function StudentDetailsPage() {
+function StudentDetailsContent() {
   const { id } = useParams();
   const router = useRouter();
 
@@ -72,8 +72,6 @@ export default function StudentDetailsPage() {
             ) : student ? (
               <>
                 <div className="flex items-center gap-4 pb-6 border-b">
-
-                  {/* Student Profile Photo */}
                   <div className="w-20 h-20 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center overflow-hidden border border-slate-200">
                     {student.image ? (
                       <img
@@ -151,3 +149,12 @@ export default function StudentDetailsPage() {
     </div>
   );
 }
+
+export default function StudentDetailsPage() {
+  return (
+    <Suspense fallback={<p className="p-6">Loading student details...</p>}>
+      <StudentDetailsContent />
+    </Suspense>
+  );
+}
+

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Camera, UserRound } from "lucide-react";
@@ -9,7 +9,7 @@ import { ArrowLeft, Camera, UserRound } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
-export default function EditStudentPage() {
+function EditStudentContent() {
   const { id } = useParams();
   const router = useRouter();
 
@@ -197,7 +197,6 @@ export default function EditStudentPage() {
               <p>Loading student details...</p>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-
                 {/* Profile photo */}
                 <div>
                   <label className="block text-sm font-medium mb-3">
@@ -315,12 +314,19 @@ export default function EditStudentPage() {
                 >
                   {saving ? "Saving Changes..." : "Update Student"}
                 </button>
-
               </form>
             )}
           </div>
         </div>
       </main>
     </div>
+  );
+}
+
+export default function EditStudentPage() {
+  return (
+    <Suspense fallback={<p className="p-6">Loading edit form...</p>}>
+      <EditStudentContent />
+    </Suspense>
   );
 }
