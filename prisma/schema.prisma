@@ -14,8 +14,18 @@ model Student {
   surname   String
   age       Int
   email     String   @unique
-  image      String?
   createdAt DateTime @default(now())
+  image     String?
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  admin     Admin?
 }
 
 model Admin {
@@ -23,6 +33,9 @@ model Admin {
   name                 String
   email                String   @unique
   password             String
-  notificationsEnabled Boolean  @default(true)
   createdAt            DateTime @default(now())
+  notificationsEnabled Boolean  @default(true)
+
+  userId               Int?     @unique
+  user                 User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 }

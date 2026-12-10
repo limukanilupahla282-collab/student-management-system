@@ -11,7 +11,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
   providers: [
     Credentials({
-      name: "Admin Login",
+      name: "Email and Password",
 
       credentials: {
         email: { label: "Email", type: "email" },
@@ -26,23 +26,55 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const email = String(credentials.email).trim().toLowerCase();
         const password = String(credentials.password);
 
+        // First check whether this is an administrator account.
         const admin = await prisma.admin.findUnique({
           where: { email },
         });
 
-        if (!admin) return null;
+        console.log("Login email:", email);
+        console.log("Admin account found:", Boolean(admin));
+
+        if (admin) {
+          const passwordMatches = await bcrypt.compare(
+            password,
+            admin.password
+          );
+
+          console.log("Admin password matches:", passwordMatches);
+
+          if (!passwordMatches) return null;
+
+          return {
+            id: String(admin.id),
+            name: admin.name,
+            email: admin.email,
+            role: "ADMIN",
+          };
+        }
+
+        // Otherwise, check for an ordinary user account.
+        const user = await prisma.user.findUnique({
+          where: { email },
+        });
+
+        console.log("User account found:", Boolean(user));
+
+        if (!user) return null;
 
         const passwordMatches = await bcrypt.compare(
           password,
-          admin.password
+          user.password
         );
+
+        console.log("User password matches:", passwordMatches);
 
         if (!passwordMatches) return null;
 
         return {
-          id: String(admin.id),
-          name: admin.name,
-          email: admin.email,
+          id: String(user.id),
+          name: user.name,
+          email: user.email,
+          role: "USER",
         };
       },
     }),
