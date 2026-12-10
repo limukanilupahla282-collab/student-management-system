@@ -29,10 +29,10 @@ const menuItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 min-h-screen bg-[#172554] text-white flex flex-col">
+    <aside className="flex w-full shrink-0 flex-col bg-[#172554] text-white lg:min-h-screen lg:w-64">
 
       {/* Brand */}
-      <div className="px-6 py-7 border-b border-white/10">
+      <div className="px-4 py-4 border-b border-white/10 lg:px-6 lg:py-7">
         <Link href="/" className="flex items-center gap-3">
           <div className="bg-indigo-500 p-2 rounded-xl">
             <GraduationCap size={26} />
@@ -50,12 +50,12 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 py-8">
-        <p className="text-xs uppercase tracking-widest text-blue-300 mb-5 px-3">
+      <nav className="flex-1 px-3 py-3 lg:px-4 lg:py-8">
+        <p className="hidden text-xs uppercase tracking-widest text-blue-300 mb-5 px-3 lg:block">
           Main Menu
         </p>
 
-        <div className="space-y-2">
+        <div className="flex flex-wrap gap-2 lg:block lg:space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
 
@@ -63,7 +63,7 @@ export default function Sidebar() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                className={`flex shrink-0 items-center gap-3 px-3 py-2 rounded-lg transition-colors lg:w-full lg:px-4 lg:py-3 ${
                   item.href === "/"
                     ? "bg-indigo-600 text-white shadow-lg"
                     : "text-blue-100 hover:bg-white/10"
@@ -80,7 +80,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom section */}
-      <div className="p-4 border-t border-white/10">
+      <div className="hidden p-4 border-t border-white/10 lg:block">
         <div className="flex items-center gap-3 px-3 py-3">
           <div className="bg-indigo-500 rounded-full w-10 h-10 flex items-center justify-center">
             <BookOpen size={20} />

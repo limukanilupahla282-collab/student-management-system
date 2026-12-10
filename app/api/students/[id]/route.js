@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { getStore } from "@netlify/blobs";
 import { unlink } from "fs/promises";
 import path from "path";
 
@@ -30,27 +31,34 @@ function validateStudentId(id) {
   return studentId;
 }
 
-// Delete an uploaded student photo safely
+// Delete a student photo from Netlify Blobs or legacy local storage
 async function deleteStudentPhoto(image) {
   try {
-    if (
-      typeof image !== "string" ||
-      !/^\/uploads\/[a-zA-Z0-9._-]+$/.test(image)
-    ) {
+    if (typeof image !== "string") return;
+
+    // New images stored in Netlify Blobs
+    const blobMatch = image.match(
+      /^\/api\/images\/([a-f0-9-]{36}\.(jpg|png|webp|gif))$/i
+    );
+
+    if (blobMatch) {
+      const store = getStore("student-images");
+      await store.delete(blobMatch[1]);
       return;
     }
 
-    const filename = path.basename(image);
+    // Support cleanup of older local uploads
+    if (/^\/uploads\/[a-zA-Z0-9._-]+$/.test(image)) {
+      const filename = path.basename(image);
 
-    const uploadDirectory = path.join(
-      process.cwd(),
-      "public",
-      "uploads"
-    );
+      const uploadDirectory = path.join(
+        process.cwd(),
+        "public",
+        "uploads"
+      );
 
-    const imagePath = path.join(uploadDirectory, filename);
-
-    await unlink(imagePath);
+      await unlink(path.join(uploadDirectory, filename));
+    }
   } catch (error) {
     if (error.code !== "ENOENT") {
       console.error("Failed to delete student photo:", error);
@@ -94,15 +102,19 @@ function validateStudentData(body) {
     return { error: "Please enter a valid email address." };
   }
 
-  if (
-    image !== undefined &&
-    image !== null &&
-    image !== "" &&
+  const validImage =
+    image === undefined ||
+    image === null ||
+    image === "" ||
     (
-      typeof image !== "string" ||
-      !/^\/uploads\/[a-zA-Z0-9._-]+$/.test(image)
-    )
-  ) {
+      typeof image === "string" &&
+      (
+        /^\/uploads\/[a-zA-Z0-9._-]+$/.test(image) ||
+        /^\/api\/images\/[a-f0-9-]{36}\.(jpg|png|webp|gif)$/i.test(image)
+      )
+    );
+
+  if (!validImage) {
     return { error: "Invalid profile photo." };
   }
 

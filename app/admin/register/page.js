@@ -85,6 +85,10 @@ export default function AdminRegisterPage() {
         password: "",
         setupSecret: "",
       });
+
+      // Redirect to dashboard after successful registration
+      router.push("/dashboard");
+      router.refresh();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -95,7 +99,9 @@ export default function AdminRegisterPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <p className="text-gray-600">Checking administrator access...</p>
+        <p className="text-gray-600">
+          Checking administrator access...
+        </p>
       </div>
     );
   }
@@ -109,10 +115,10 @@ export default function AdminRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-6 sm:py-10">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-5 sm:p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold text-gray-800 sm:text-3xl">
             Create Administrator
           </h1>
 
@@ -208,10 +214,14 @@ export default function AdminRegisterPage() {
             disabled={submitting}
             className="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50"
           >
-            {submitting ? "Creating account..." : "Register Administrator"}
+            {submitting
+              ? "Creating account..."
+              : "Register Administrator"}
           </button>
         </form>
       </div>
     </div>
   );
 }
+
+

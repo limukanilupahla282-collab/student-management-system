@@ -45,7 +45,7 @@ function StudentDetailsContent() {
       <main className="flex-1 min-w-0">
         <Header />
 
-        <div className="p-6 lg:p-8">
+        <div className="p-4 sm:p-6 lg:p-8">
           <Link
             href="/students"
             className="inline-flex items-center gap-2 text-sm text-indigo-600 mb-6"
@@ -62,7 +62,7 @@ function StudentDetailsContent() {
             View the student's complete information.
           </p>
 
-          <div className="max-w-2xl bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+          <div className="max-w-2xl bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
             {loading ? (
               <p className="text-slate-500">
                 Loading student details...
@@ -71,7 +71,7 @@ function StudentDetailsContent() {
               <p className="text-red-600">{error}</p>
             ) : student ? (
               <>
-                <div className="flex items-center gap-4 pb-6 border-b">
+                <div className="flex flex-col items-start gap-4 pb-6 border-b sm:flex-row sm:items-center">
                   <div className="w-20 h-20 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center overflow-hidden border border-slate-200">
                     {student.image ? (
                       <img
@@ -89,7 +89,7 @@ function StudentDetailsContent() {
                       {student.firstName} {student.surname}
                     </h2>
 
-                    <p className="text-sm text-slate-500">
+                    <p className="break-all text-sm text-slate-500">
                       Student ID: {student.id}
                     </p>
                   </div>

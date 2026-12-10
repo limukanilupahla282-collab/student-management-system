@@ -137,7 +137,7 @@ export default function StudentForm({ onStudentAdded }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
 
       <div className="flex items-center gap-3 mb-6">
         <div className="bg-indigo-100 text-indigo-600 p-3 rounded-xl">
@@ -163,7 +163,7 @@ export default function StudentForm({ onStudentAdded }) {
             Student Profile Photo
           </label>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
             <div className="w-24 h-24 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
               {previewUrl ? (
                 <img

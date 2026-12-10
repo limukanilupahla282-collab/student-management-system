@@ -175,7 +175,7 @@ function EditStudentContent() {
       <main className="flex-1 min-w-0">
         <Header />
 
-        <div className="p-6 lg:p-8">
+        <div className="p-4 sm:p-6 lg:p-8">
           <Link
             href="/students"
             className="inline-flex items-center gap-2 text-sm text-indigo-600 mb-5"
@@ -192,7 +192,7 @@ function EditStudentContent() {
             Update the student's information and profile photo.
           </p>
 
-          <div className="max-w-2xl bg-white rounded-xl shadow-sm p-6">
+          <div className="max-w-2xl bg-white rounded-xl shadow-sm p-4 sm:p-6">
             {loading ? (
               <p>Loading student details...</p>
             ) : (
@@ -203,7 +203,7 @@ function EditStudentContent() {
                     Student Profile Photo
                   </label>
 
-                  <div className="flex items-center gap-5">
+                  <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
                     <div className="w-24 h-24 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center overflow-hidden border border-slate-200">
                       {previewUrl || currentImage ? (
                         <img

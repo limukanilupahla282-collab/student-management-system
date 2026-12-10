@@ -44,7 +44,7 @@ export default function StudentsPage() {
     fetchStudents();
   }, []);
 
-  // Reset to page 1 when search, filter or sorting changes
+  // Reset page when search, filter or sorting changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, ageFilter, sortOrder]);
@@ -55,9 +55,9 @@ export default function StudentsPage() {
       const search = searchTerm.toLowerCase();
 
       const matchesSearch =
-        student.firstName.toLowerCase().includes(search) ||
-        student.surname.toLowerCase().includes(search) ||
-        student.email.toLowerCase().includes(search);
+        (student.firstName || "").toLowerCase().includes(search) ||
+        (student.surname || "").toLowerCase().includes(search) ||
+        (student.email || "").toLowerCase().includes(search);
 
       const matchesAge =
         ageFilter === "all" ||
@@ -93,49 +93,48 @@ export default function StudentsPage() {
     currentPage * studentsPerPage
   );
 
+  // Export students to CSV
+  function exportStudentsToCSV() {
+    const headers = [
+      "Student ID",
+      "First Name",
+      "Surname",
+      "Email",
+      "Age",
+      "Date Registered",
+    ];
 
-// Export students to CSV
-function exportStudentsToCSV() {
-  const headers = [
-    "Student ID",
-    "First Name",
-    "Surname",
-    "Email",
-    "Age",
-    "Date Registered",
-  ];
+    const rows = filteredStudents.map((student) => [
+      student.id,
+      student.firstName,
+      student.surname,
+      student.email,
+      student.age,
+      new Date(student.createdAt).toLocaleDateString(),
+    ]);
 
-  const rows = filteredStudents.map((student) => [
-    student.id,
-    student.firstName,
-    student.surname,
-    student.email,
-    student.age,
-    new Date(student.createdAt).toLocaleDateString(),
-  ]);
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      ),
+    ].join("\n");
 
-  const csvContent = [
-    headers.join(","),
-    ...rows.map((row) =>
-      row
-        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-        .join(",")
-    ),
-  ].join("\n");
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
 
-  const blob = new Blob([csvContent], {
-    type: "text/csv;charset=utf-8;",
-  });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    link.href = url;
+    link.download = "student-records.csv";
+    link.click();
 
-  link.href = url;
-  link.download = "student-records.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
+    URL.revokeObjectURL(url);
+  }
 
   // Delete student
   async function handleDelete(id) {
@@ -168,9 +167,11 @@ function exportStudentsToCSV() {
       <Sidebar />
 
       <main className="flex-1 min-w-0">
-        <Header />
 
-        <div className="p-6 lg:p-8 space-y-6">
+        {/* Connected header search */}
+        <Header onSearchChange={setSearchTerm} />
+
+        <div className="p-4 space-y-6 sm:p-6 lg:p-8">
 
           {/* Page heading */}
           <div>
@@ -184,7 +185,7 @@ function exportStudentsToCSV() {
           </div>
 
           {/* Search and filters */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm sm:p-5">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
               {/* Search input */}
@@ -246,34 +247,34 @@ function exportStudentsToCSV() {
             </div>
 
             {/* Results count and reset */}
-            <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+            <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-slate-100 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-slate-500 flex items-center gap-2">
                 <SlidersHorizontal size={16} />
                 Showing {filteredStudents.length} of {students.length} students
               </p>
 
-              <div className="flex items-center gap-4">
-  <button
-    type="button"
-    onClick={exportStudentsToCSV}
-    disabled={filteredStudents.length === 0}
-    className="text-sm font-medium text-emerald-600 hover:text-emerald-800 disabled:opacity-40"
-  >
-    Export CSV
-  </button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={exportStudentsToCSV}
+                  disabled={filteredStudents.length === 0}
+                  className="text-sm font-medium text-emerald-600 hover:text-emerald-800 disabled:opacity-40"
+                >
+                  Export CSV
+                </button>
 
-  <button
-    type="button"
-    onClick={() => {
-      setSearchTerm("");
-      setAgeFilter("all");
-      setSortOrder("newest");
-    }}
-    className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
-  >
-    Clear filters
-  </button>
-</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setAgeFilter("all");
+                    setSortOrder("newest");
+                  }}
+                  className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+                >
+                  Clear filters
+                </button>
+              </div>
             </div>
           </div>
 
@@ -288,12 +289,12 @@ function exportStudentsToCSV() {
               />
 
               {/* Pagination controls */}
-              <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
+              <div className="flex flex-col gap-3 bg-white p-4 rounded-xl border border-slate-200 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-slate-500">
                   Page {currentPage} of {totalPages || 1}
                 </p>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() =>

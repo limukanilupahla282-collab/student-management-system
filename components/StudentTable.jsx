@@ -15,7 +15,7 @@ export default function StudentTable({
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
 
       {/* Table heading */}
-      <div className="flex items-center justify-between p-6 border-b border-slate-200">
+      <div className="flex flex-col gap-2 p-4 border-b border-slate-200 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <h3 className="text-lg font-bold text-slate-800">
             Student Directory
@@ -26,14 +26,14 @@ export default function StudentTable({
           </p>
         </div>
 
-        <span className="text-sm text-slate-500">
+        <span className="text-sm text-slate-500 whitespace-nowrap">
           {students.length} students
         </span>
       </div>
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        <table className="w-full min-w-[700px] text-left">
 
           <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
             <tr>

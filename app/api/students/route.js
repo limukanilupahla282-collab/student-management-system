@@ -79,20 +79,24 @@ export async function POST(request) {
     }
 
     // Only accept images stored in the local uploads folder
-    if (
-      image !== undefined &&
-      image !== null &&
-      image !== "" &&
-      (
-        typeof image !== "string" ||
-        !/^\/uploads\/[a-zA-Z0-9._-]+$/.test(image)
-      )
-    ) {
-      return NextResponse.json(
-        { message: "Invalid student image path." },
-        { status: 400 }
-      );
-    }
+    // Accept images stored in Netlify Blobs or legacy uploads
+if (
+  image !== undefined &&
+  image !== null &&
+  image !== "" &&
+  (
+    typeof image !== "string" ||
+    !(
+      /^\/api\/images\/[a-f0-9-]{36}\.(jpg|png|webp|gif)$/i.test(image) ||
+      /^\/uploads\/[a-zA-Z0-9._-]+$/.test(image)
+    )
+  )
+) {
+  return NextResponse.json(
+    { message: "Invalid student image path." },
+    { status: 400 }
+  );
+}
 
     const student = await prisma.student.create({
       data: {

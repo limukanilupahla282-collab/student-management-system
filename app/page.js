@@ -1,187 +1,240 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
+  GraduationCap,
   Users,
   UserPlus,
-  GraduationCap,
+  BarChart3,
+  ShieldCheck,
+  ArrowRight,
+  BookOpen,
 } from "lucide-react";
 
-import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
-import StatCard from "@/components/StatCard";
-import StudentTable from "@/components/StudentTable";
-import RegistrationChart from "@/components/RegistrationChart";
-
-export default function Dashboard() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const [currentMonth, setCurrentMonth] = useState(null);
-  const [currentYear, setCurrentYear] = useState(null);
-
-  // Fetch students from the database
-  async function fetchStudents() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch("/api/students");
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to load students");
-      }
-
-      setStudents(data.students);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  // Run after the component mounts
-  useEffect(() => {
-    fetchStudents();
-
-    const today = new Date();
-
-    setCurrentMonth(today.getMonth());
-    setCurrentYear(today.getFullYear());
-  }, []);
-
-  // Delete a student
-  async function handleDelete(id) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this student?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-      const response = await fetch(`/api/students/${id}`, {
-        method: "DELETE",
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete student");
-      }
-
-      setStudents((previousStudents) =>
-        previousStudents.filter((student) => student.id !== id)
-      );
-    } catch (error) {
-      alert(error.message);
-    }
-  }
-
-  // Calculate dashboard statistics
-  const totalStudents = students.length;
-
-  const newThisMonth =
-    currentMonth === null
-      ? 0
-      : students.filter((student) => {
-          const date = new Date(student.createdAt);
-
-          return (
-            date.getMonth() === currentMonth &&
-            date.getFullYear() === currentYear
-          );
-        }).length;
-
-  const averageAge =
-    totalStudents > 0
-      ? (
-          students.reduce((total, student) => total + student.age, 0) /
-          totalStudents
-        ).toFixed(1)
-      : 0;
-
+export default function Home() {
   return (
-    <div className="flex min-h-screen bg-slate-100">
-      <Sidebar />
+    <main className="min-h-screen bg-white text-slate-800">
 
-      <main className="flex-1 min-w-0">
-        <Header />
+      {/* Navigation */}
+      <nav className="flex items-center justify-between px-4 py-5 border-b border-slate-100 sm:px-6 lg:px-16">
+        <Link href="/" className="flex items-center gap-2">
+          <GraduationCap className="text-green-700" size={32} />
+          <span className="text-base font-bold text-slate-800 sm:text-xl">
+            Student<span className="text-green-700">Manager</span>
+          </span>
+        </Link>
 
-        <div className="p-6 lg:p-8 space-y-8">
+        <div className="hidden md:flex items-center gap-8 text-sm font-medium">
+          <Link href="/" className="hover:text-green-700">Home</Link>
+          <a href="#features" className="hover:text-green-700">Features</a>
+          <a href="#about" className="hover:text-green-700">About</a>
+          <Link href="/login" className="hover:text-green-700">Log In</Link>
+        </div>
+
+        <Link
+          href="/admin/register"
+          className="whitespace-nowrap bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg font-semibold text-xs sm:px-5 sm:py-3 sm:text-sm"
+        >
+          Get Started
+        </Link>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="bg-green-50 px-6 py-12 sm:py-16 lg:px-16 lg:py-28">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-8 lg:gap-12 items-center">
+
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">
-              Dashboard Overview
+            <span className="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+              Welcome to Student Manager
+            </span>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold leading-tight">
+              Manage Students.
+              <span className="text-green-700"> Simplify Administration.</span>
             </h1>
-            <p className="text-slate-500 mt-1">
-              Monitor student registrations and manage student records.
+
+            <p className="text-slate-600 text-base sm:text-lg mt-6 leading-relaxed">
+              A smarter way to manage student registrations, organise
+              records and monitor student information in one secure place.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 mt-9">
+              <Link
+                href="/admin/register"
+                className="inline-flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 text-white px-7 py-4 rounded-xl font-semibold"
+              >
+                Get Started
+                <ArrowRight size={19} />
+              </Link>
+
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center border border-slate-300 bg-white hover:bg-slate-50 px-7 py-4 rounded-xl font-semibold"
+              >
+                Administrator Login
+              </Link>
+            </div>
+
+            <p className="text-sm text-slate-500 mt-5">
+              Simple. Secure. Efficient student management.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            <StatCard
-              title="Total Students"
-              value={totalStudents}
-              description="All registered students"
-              icon={Users}
-              iconColor="text-indigo-600"
-              iconBackground="bg-indigo-100"
-            />
+          {/* Dashboard Preview */}
+          <div className="bg-white rounded-2xl shadow-xl p-6 border border-green-100">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <p className="text-sm text-slate-500">Overview</p>
+                <h2 className="text-xl font-bold">Dashboard Preview</h2>
+              </div>
+              <GraduationCap size={35} className="text-green-700" />
+            </div>
 
-            <StatCard
-              title="New This Month"
-              value={newThisMonth}
-              description="Registrations this month"
-              icon={UserPlus}
-              iconColor="text-emerald-600"
-              iconBackground="bg-emerald-100"
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-green-50 p-5 rounded-xl">
+                <Users className="text-green-700 mb-3" />
+                <p className="text-sm text-slate-500">Student Records</p>
+                <p className="text-xl font-bold">Organised</p>
+              </div>
 
-            <StatCard
-              title="Average Age"
-              value={averageAge}
-              description="Average age of students"
-              icon={GraduationCap}
-              iconColor="text-amber-600"
-              iconBackground="bg-amber-100"
-            />
-            <RegistrationChart students={students} />
+              <div className="bg-blue-50 p-5 rounded-xl">
+                <UserPlus className="text-blue-700 mb-3" />
+                <p className="text-sm text-slate-500">Registration</p>
+                <p className="text-xl font-bold">Simplified</p>
+              </div>
+
+              <div className="bg-amber-50 p-5 rounded-xl">
+                <BarChart3 className="text-amber-700 mb-3" />
+                <p className="text-sm text-slate-500">Analytics</p>
+                <p className="text-xl font-bold">Insights</p>
+              </div>
+
+              <div className="bg-purple-50 p-5 rounded-xl">
+                <ShieldCheck className="text-purple-700 mb-3" />
+                <p className="text-sm text-slate-500">Access</p>
+                <p className="text-xl font-bold">Protected</p>
+              </div>
+            </div>
+
+            <div className="mt-6 bg-slate-50 rounded-xl p-5">
+              <div className="flex items-center gap-3">
+                <BookOpen className="text-green-700" size={24} />
+                <div>
+                  <p className="font-semibold">Everything in one place</p>
+                  <p className="text-sm text-slate-500">
+                    Student information made easier to manage.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <section>
-            {loading ? (
-              <div className="bg-white rounded-xl p-10 text-center">
-                <p className="text-slate-500">
-                  Loading student records...
-                </p>
-              </div>
-            ) : error ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-6">
-                <p className="text-red-700 font-medium">{error}</p>
-
-                <button
-                  onClick={fetchStudents}
-                  className="mt-3 text-sm text-red-700 underline"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : (
-              <StudentTable
-                students={students}
-                onDelete={handleDelete}
-                onEdit={(student) =>
-                  alert(
-                    `We will build the edit feature next: ${student.firstName}`
-                  )
-                }
-              />
-            )}
-          </section>
         </div>
-      </main>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="px-6 lg:px-16 py-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="text-green-700 font-semibold mb-3">OUR FEATURES</p>
+            <h2 className="text-3xl lg:text-4xl font-bold">
+              Everything You Need to Manage Students
+            </h2>
+            <p className="text-slate-500 mt-4">
+              Tools designed to make student administration simpler and more organised.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <Feature
+              icon={UserPlus}
+              title="Student Registration"
+              description="Register new students and capture their information easily."
+            />
+
+            <Feature
+              icon={Users}
+              title="Student Records"
+              description="View, search, filter and manage registered student records."
+            />
+
+            <Feature
+              icon={BarChart3}
+              title="Dashboard Analytics"
+              description="Monitor student statistics and registration trends."
+            />
+
+            <Feature
+              icon={ShieldCheck}
+              title="Secure Access"
+              description="Access the management system through administrator authentication."
+            />
+
+            <Feature
+              icon={BookOpen}
+              title="Organised Information"
+              description="Keep student information organised in one central system."
+            />
+
+            <Feature
+              icon={GraduationCap}
+              title="Easy Administration"
+              description="Spend less time managing records and more time on important tasks."
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section id="about" className="bg-slate-50 px-6 lg:px-16 py-20">
+        <div className="max-w-4xl mx-auto text-center">
+          <GraduationCap size={45} className="text-green-700 mx-auto mb-5" />
+
+          <h2 className="text-3xl font-bold">
+            About Student Manager
+          </h2>
+
+          <p className="text-slate-600 leading-relaxed mt-5">
+            Student Manager is designed to simplify student administration
+            by providing a central platform for student registration,
+            record management and monitoring.
+          </p>
+
+          <Link
+            href="/admin/register"
+            className="inline-flex items-center gap-2 mt-8 bg-green-700 hover:bg-green-800 text-white px-7 py-4 rounded-xl font-semibold"
+          >
+            Create Your Account
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white px-6 lg:px-16 py-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="font-semibold">Student Manager</p>
+          <p className="text-slate-400 text-sm">
+            © 2026 Student Management System. All rights reserved.
+          </p>
+        </div>
+      </footer>
+
+    </main>
+  );
+}
+
+function Feature({ icon: Icon, title, description }) {
+  return (
+    <div className="p-7 rounded-2xl border border-slate-200 hover:shadow-lg hover:border-green-200 transition duration-300">
+      <div className="bg-green-100 text-green-700 w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+        <Icon size={25} />
+      </div>
+
+      <h3 className="text-xl font-bold mb-3">{title}</h3>
+
+      <p className="text-slate-500 leading-relaxed">
+        {description}
+      </p>
     </div>
   );
 }

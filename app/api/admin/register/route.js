@@ -64,6 +64,7 @@ export async function POST(request) {
     const adminName = name.trim();
     const adminEmail = email.trim().toLowerCase();
 
+    // Validate administrator name
     if (adminName.length > 100) {
       return NextResponse.json(
         { message: "Name must not exceed 100 characters." },
@@ -106,48 +107,57 @@ export async function POST(request) {
 
     // Create administrator with protection against simultaneous
     // first-administrator registration requests.
-    const admin = await prisma.$transaction(async (tx) => {
-      // PostgreSQL transaction-level advisory lock
-      await tx.$queryRaw`
-  SELECT pg_advisory_xact_lock(721845921) IS NULL AS locked
-`;
-      const adminCount = await tx.admin.count();
+    const admin = await prisma.$transaction(
+      async (tx) => {
+        // PostgreSQL transaction-level advisory lock
+        await tx.$queryRaw`
+          SELECT pg_advisory_xact_lock(721845921) IS NULL AS locked
+        `;
 
-      if (adminCount === 0) {
-        const validSecret = isValidSetupSecret(
-          setupSecret,
-          process.env.ADMIN_SETUP_SECRET
-        );
+        const adminCount = await tx.admin.count();
 
-        if (!validSecret) {
-          throw new Error("INVALID_SETUP_SECRET");
+        if (adminCount === 0) {
+          const validSecret = isValidSetupSecret(
+            setupSecret,
+            process.env.ADMIN_SETUP_SECRET
+          );
+
+          if (!validSecret) {
+            throw new Error("INVALID_SETUP_SECRET");
+          }
+        } else if (!session?.user?.id) {
+          throw new Error("ADMIN_AUTHENTICATION_REQUIRED");
         }
-      } else if (!session?.user?.id) {
-        throw new Error("ADMIN_AUTHENTICATION_REQUIRED");
+
+        // Check whether email already exists
+        const existingAdmin = await tx.admin.findUnique({
+          where: { email: adminEmail },
+        });
+
+        if (existingAdmin) {
+          throw new Error("ADMIN_EMAIL_EXISTS");
+        }
+
+        // Create administrator
+        return await tx.admin.create({
+          data: {
+            name: adminName,
+            email: adminEmail,
+            password: hashedPassword,
+          },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+          },
+        });
+      },
+      {
+        maxWait: 10000,
+        timeout: 15000,
       }
-
-      const existingAdmin = await tx.admin.findUnique({
-        where: { email: adminEmail },
-      });
-
-      if (existingAdmin) {
-        throw new Error("ADMIN_EMAIL_EXISTS");
-      }
-
-      return await tx.admin.create({
-        data: {
-          name: adminName,
-          email: adminEmail,
-          password: hashedPassword,
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          createdAt: true,
-        },
-      });
-    });
+    );
 
     return NextResponse.json(
       {
@@ -156,11 +166,13 @@ export async function POST(request) {
       },
       { status: 201 }
     );
-
   } catch (error) {
     console.error("Admin registration error:", error);
 
-    if (error.code === "P2002" || error.message === "ADMIN_EMAIL_EXISTS") {
+    if (
+      error.code === "P2002" ||
+      error.message === "ADMIN_EMAIL_EXISTS"
+    ) {
       return NextResponse.json(
         { message: "This email address is already registered." },
         { status: 409 }

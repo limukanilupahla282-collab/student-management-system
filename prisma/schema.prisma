@@ -19,9 +19,10 @@ model Student {
 }
 
 model Admin {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
+  id                   Int      @id @default(autoincrement())
+  name                 String
+  email                String   @unique
+  password             String
+  notificationsEnabled Boolean  @default(true)
+  createdAt            DateTime @default(now())
 }
