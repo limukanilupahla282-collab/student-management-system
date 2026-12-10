@@ -109,9 +109,8 @@ export async function POST(request) {
     const admin = await prisma.$transaction(async (tx) => {
       // PostgreSQL transaction-level advisory lock
       await tx.$queryRaw`
-        SELECT pg_advisory_xact_lock(721845921)
-      `;
-
+  SELECT pg_advisory_xact_lock(721845921) IS NULL AS locked
+`;
       const adminCount = await tx.admin.count();
 
       if (adminCount === 0) {
