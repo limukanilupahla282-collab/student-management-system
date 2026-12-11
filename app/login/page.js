@@ -52,10 +52,10 @@ export default function LoginPage() {
       }
 
       if (session.user.role === "ADMIN") {
-        window.location.href = "/dashboard";
-      } else {
-        window.location.href = "/";
-      }
+  window.location.href = "/dashboard";
+} else {
+  window.location.href = "/user-dashboard";
+}
 
     } catch (error) {
       console.error("Login error:", error);
