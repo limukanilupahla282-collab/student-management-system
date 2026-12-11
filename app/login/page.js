@@ -4,7 +4,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  GraduationCap,
+  Users,
+  ShieldCheck,
+  ArrowRight,
+} from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -28,17 +37,26 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (result?.error) {
+      if (result?.error || !result?.ok) {
         setError("Invalid email address or password.");
         return;
       }
 
-      if (result?.ok) {
-        window.location.href = "/dashboard";
+      // Retrieve the authenticated user's role.
+      const sessionResponse = await fetch("/api/auth/session");
+      const session = await sessionResponse.json();
+
+      if (!session?.user) {
+        setError("Unable to retrieve your account. Please try again.");
         return;
       }
 
-      setError("Unable to sign in. Please try again.");
+      if (session.user.role === "ADMIN") {
+        window.location.href = "/dashboard";
+      } else {
+        window.location.href = "/";
+      }
+
     } catch (error) {
       console.error("Login error:", error);
       setError("Something went wrong. Please try again.");
@@ -47,98 +65,207 @@ export default function LoginPage() {
     }
   }
 
+  const inputStyle =
+    "w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-11 pr-4 text-gray-800 outline-none transition focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100";
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-6 sm:py-10">
-      <div className="w-full max-w-md bg-white p-5 rounded-2xl shadow-lg sm:p-8">
-        <h1 className="text-2xl font-bold text-center text-gray-800 sm:text-3xl">
-          Administrator Login
-        </h1>
+    <main className="min-h-screen bg-gray-100 p-4 sm:p-8">
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-3xl bg-white shadow-xl lg:grid-cols-2">
 
-        <p className="text-gray-500 text-center mt-2 mb-8">
-          Sign in to manage students.
-        </p>
+        {/* Left branding section */}
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-green-800 via-green-700 to-emerald-900 p-12 text-white lg:flex">
 
-        {error && (
-          <p
-            role="alert"
-            className="bg-red-100 text-red-700 p-3 rounded-lg mb-5"
-          >
-            {error}
-          </p>
-        )}
+          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
+          <div className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-white/10" />
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label htmlFor="email" className="block mb-2 font-medium">
-              Email Address
-            </label>
+          <Link href="/" className="relative flex items-center gap-3">
+            <div className="rounded-xl bg-white/15 p-3">
+              <GraduationCap size={30} />
+            </div>
+            <span className="text-xl font-bold">
+              Student Management
+            </span>
+          </Link>
 
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="username"
-              className="w-full border rounded-lg px-4 py-3"
-              placeholder="admin@example.com"
-            />
-          </div>
+          <div className="relative my-12">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-green-200">
+              Welcome back
+            </p>
 
-          <div>
-            <label htmlFor="password" className="block mb-2 font-medium">
-              Password
-            </label>
+            <h1 className="max-w-md text-5xl font-bold leading-tight">
+              Your students. Your records. One platform.
+            </h1>
 
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                className="w-full border rounded-lg px-4 py-3 pr-12"
-                placeholder="Enter your password"
-              />
+            <p className="mt-6 max-w-md leading-7 text-green-100">
+              Sign in to access your account and continue managing
+              your student information.
+            </p>
 
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-700"
-              >
-                {showPassword ? (
-                  <EyeOff size={20} />
-                ) : (
-                  <Eye size={20} />
-                )}
-              </button>
+            <div className="mt-10 space-y-5">
+              <div className="flex items-center gap-4">
+                <div className="rounded-xl bg-white/15 p-3">
+                  <Users size={22} />
+                </div>
+                <div>
+                  <h3 className="font-semibold">Organized records</h3>
+                  <p className="text-sm text-green-200">
+                    Keep student information in one place.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="rounded-xl bg-white/15 p-3">
+                  <ShieldCheck size={22} />
+                </div>
+                <div>
+                  <h3 className="font-semibold">Secure access</h3>
+                  <p className="text-sm text-green-200">
+                    Access features based on your account role.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg disabled:opacity-50 transition"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-gray-600">
-            Don't have an account?{" "}
-            <Link
-              href="/admin/register"
-              className="text-green-700 font-semibold hover:text-green-900 hover:underline"
-            >
-              Sign Up
-            </Link>
+          <p className="relative text-sm text-green-200">
+            © 2026 Student Management System
           </p>
-        </div>
+        </section>
+
+        {/* Right login section */}
+        <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-14">
+          <div className="w-full max-w-md">
+
+            <Link
+              href="/"
+              className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-green-700 lg:hidden"
+            >
+              <GraduationCap size={24} />
+              Student Management
+            </Link>
+
+            <div className="mb-8">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-green-700">
+                Welcome back
+              </p>
+
+              <h2 className="text-3xl font-bold text-gray-900">
+                Sign in to your account
+              </h2>
+
+              <p className="mt-2 text-gray-500">
+                Enter your email and password to continue.
+              </p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+
+              {/* Email */}
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Email address
+                </label>
+
+                <div className="relative">
+                  <Mail
+                    size={19}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="username"
+                    className={inputStyle}
+                    placeholder="you@example.com"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-semibold text-gray-700"
+                >
+                  Password
+                </label>
+
+                <div className="relative">
+                  <Lock
+                    size={19}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  />
+
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    className={`${inputStyle} pr-12`}
+                    placeholder="Enter your password"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-700"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-4 font-semibold text-white shadow-lg shadow-green-700/20 transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Signing in..." : "Sign In"}
+                {!loading && <ArrowRight size={19} />}
+              </button>
+            </form>
+
+            {/* Signup link */}
+            <p className="mt-8 text-center text-sm text-gray-600">
+              Don't have an account?{" "}
+              <Link
+                href="/signup"
+                className="font-bold text-green-700 hover:text-green-900 hover:underline"
+              >
+                Create an account
+              </Link>
+            </p>
+
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

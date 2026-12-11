@@ -31,7 +31,7 @@ export default function Home() {
         </div>
 
         <Link
-          href="/admin/register"
+          href="/signup"
           className="whitespace-nowrap bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg font-semibold text-xs sm:px-5 sm:py-3 sm:text-sm"
         >
           Get Started
@@ -59,7 +59,7 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row gap-4 mt-9">
               <Link
-                href="/admin/register"
+                href="/signup"
                 className="inline-flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 text-white px-7 py-4 rounded-xl font-semibold"
               >
                 Get Started
@@ -70,7 +70,7 @@ export default function Home() {
                 href="/login"
                 className="inline-flex items-center justify-center border border-slate-300 bg-white hover:bg-slate-50 px-7 py-4 rounded-xl font-semibold"
               >
-                Administrator Login
+                Sign In
               </Link>
             </div>
 
@@ -200,7 +200,7 @@ export default function Home() {
           </p>
 
           <Link
-            href="/admin/register"
+            href="/signup"
             className="inline-flex items-center gap-2 mt-8 bg-green-700 hover:bg-green-800 text-white px-7 py-4 rounded-xl font-semibold"
           >
             Create Your Account
